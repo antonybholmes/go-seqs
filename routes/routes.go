@@ -8,9 +8,9 @@ import (
 	seq "github.com/antonybholmes/go-seqs"
 	"github.com/antonybholmes/go-seqs/seqdb"
 	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/token"
 	"github.com/antonybholmes/go-web"
-	"github.com/antonybholmes/go-web/auth/token"
-	"github.com/antonybholmes/go-web/middleware"
 	"github.com/gin-gonic/gin"
 )
 
@@ -21,16 +21,16 @@ var (
 type (
 	ReqSeqParams struct {
 		Locations []string `json:"locations"`
-		Scale     float64  `json:"scale"`
 		BinSizes  []int    `json:"binSizes"`
 		Samples   []string `json:"samples"`
+		Scale     float64  `json:"scale"`
 	}
 
 	SeqParams struct {
 		Locations []*dna.Location
-		Scale     float64
 		BinSizes  []int
 		Samples   []string
+		Scale     float64
 	}
 
 	SeqResp struct {
