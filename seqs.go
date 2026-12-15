@@ -9,8 +9,8 @@ import (
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
-	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
+	webquery "github.com/antonybholmes/go-web/query"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -322,7 +322,7 @@ func (sdb *SeqDB) CanViewSample(sampleId string, isAdmin bool, permissions []str
 // }
 
 func (sdb *SeqDB) Datasets(assembly string, isAdmin bool, permissions []string) ([]*Dataset, error) {
-	assembly, err := web.FormatParam(assembly)
+	assembly, err := webquery.ValidateLowerCaseValue(assembly)
 	if err != nil {
 		return nil, err
 	}
@@ -437,7 +437,7 @@ func (sdb *SeqDB) Search(query string, assembly string, isAdmin bool, permission
 	var rows *sql.Rows
 	var err error
 
-	assembly, err = web.FormatParam(assembly)
+	assembly, err = webquery.ValidateValue(assembly)
 	if err != nil {
 		return nil, err
 	}
