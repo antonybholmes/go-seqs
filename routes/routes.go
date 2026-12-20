@@ -121,7 +121,7 @@ func ParseSeqParamsFromPost(c *gin.Context) (*SeqParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		assembly := c.Param("assembly")
 
 		if assembly == "" {
@@ -152,7 +152,7 @@ func SearchSamplesRoute(c *gin.Context) {
 }
 
 func BinsRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		params, err := ParseSeqParamsFromPost(c)
 
 		if err != nil {
