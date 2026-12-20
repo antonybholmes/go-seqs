@@ -9,6 +9,7 @@ import (
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
+	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
 	_ "github.com/mattn/go-sqlite3"
@@ -265,7 +266,9 @@ func (sdb *SeqDB) Close() error {
 // 	return ret, nil
 // }
 
-func (sdb *SeqDB) CanViewSample(sampleId string, isAdmin bool, permissions []string) error {
+func (sdb *SeqDB) CanViewSample(sampleId string,
+	isAdmin bool,
+	permissions []web.Permission) error {
 	namedArgs := []any{sql.Named("id", sampleId)}
 
 	query, err := sqlite.MakePermissionsSql(CanViewSampleSql, isAdmin, permissions, &namedArgs)
@@ -321,7 +324,7 @@ func (sdb *SeqDB) CanViewSample(sampleId string, isAdmin bool, permissions []str
 // 	return ret, nil
 // }
 
-func (sdb *SeqDB) Datasets(assembly string, isAdmin bool, permissions []string) ([]*Dataset, error) {
+func (sdb *SeqDB) Datasets(assembly string, isAdmin bool, permissions []web.Permission) ([]*Dataset, error) {
 	assembly, err := webquery.ValidateLowerCaseValue(assembly)
 	if err != nil {
 		return nil, err
@@ -432,7 +435,7 @@ func (sdb *SeqDB) Samples(datasetId string) ([]*Sample, error) {
 	return ret, nil
 }
 
-func (sdb *SeqDB) Search(query string, assembly string, isAdmin bool, permissions []string) ([]*Sample, error) {
+func (sdb *SeqDB) Search(query string, assembly string, isAdmin bool, permissions []web.Permission) ([]*Sample, error) {
 
 	var rows *sql.Rows
 	var err error
