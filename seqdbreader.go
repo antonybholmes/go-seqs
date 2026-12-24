@@ -161,7 +161,7 @@ func (reader *DBSeqReader) BinCounts(location *dna.Location) (*SampleBinCounts, 
 // 	return strings.Join(inPlaceholders, ",")
 // }
 
-func rowsToSample(rows *sql.Rows) (*Sample, error) {
+func RowsToSample(rows *sql.Rows) (*Sample, error) {
 	var sample Sample
 
 	var tagData []byte
@@ -193,7 +193,7 @@ func rowsToSample(rows *sql.Rows) (*Sample, error) {
 	return &sample, nil
 }
 
-func rowToSample(rows *sql.Row) (*Sample, error) {
+func RowToSample(rows *sql.Row) (*Sample, error) {
 	var sample Sample
 	var tagData []byte
 

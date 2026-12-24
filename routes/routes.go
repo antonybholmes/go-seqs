@@ -6,7 +6,7 @@ import (
 
 	"github.com/antonybholmes/go-dna"
 	seq "github.com/antonybholmes/go-seqs"
-	"github.com/antonybholmes/go-seqs/seqdb"
+	"github.com/antonybholmes/go-seqs/db"
 	"github.com/antonybholmes/go-sys/log"
 	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
@@ -140,7 +140,7 @@ func SearchSamplesRoute(c *gin.Context) {
 
 		query := c.Query("q")
 
-		tracks, err := seqdb.Instance().Search(query, assembly, isAdmin, user.Permissions)
+		tracks, err := db.Search(query, assembly, isAdmin, user.Permissions)
 
 		if err != nil {
 			c.Error(err)
@@ -169,14 +169,14 @@ func BinsRoute(c *gin.Context) {
 			resp := SeqResp{Location: location, Samples: make([]*seq.SampleBinCounts, 0, len(params.Samples))}
 
 			for _, sample := range params.Samples {
-				err := seqdb.Instance().CanViewSample(sample, isAdmin, user.Permissions)
+				err := db.CanViewSample(sample, isAdmin, user.Permissions)
 
 				if err != nil {
 					log.Debug().Msgf("no permission for sample %s: %s", sample, err)
 					continue
 				}
 
-				reader, err := seqdb.Instance().ReaderFromId(sample, params.BinSizes[li])
+				reader, err := db.ReaderFromId(sample, params.BinSizes[li])
 
 				if err != nil {
 					log.Debug().Msgf("getting bins for %s %v", sample, err)
