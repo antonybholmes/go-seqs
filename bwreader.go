@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/antonybholmes/go-dna"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	basemath "github.com/antonybholmes/go-sys/math"
 )
 
@@ -34,7 +34,7 @@ func NewBigWigReader(sample *Sample, binSize int) (SeqReader, error) {
 
 func (reader *BigWigSeqReader) BinCounts(location *dna.Location) (*SampleBinCounts, error) {
 
-	log.Debug().Msgf("getting bigwig summary for location %s with bin size %d and url %s", location, reader.binSize, reader.url)
+	env.Debug().Msgf("getting bigwig summary for location %s with bin size %d and url %s", location, reader.binSize, reader.url)
 
 	// we return something for every call, even if data not available
 	ret := SampleBinCounts{
@@ -47,7 +47,7 @@ func (reader *BigWigSeqReader) BinCounts(location *dna.Location) (*SampleBinCoun
 	readBins, err := getBigWigSummary(reader.url, location, reader.binSize)
 
 	if err != nil {
-		log.Debug().Msgf("error reading bigwig summary %s %s", reader.url, err)
+		env.Debug().Msgf("error reading bigwig summary %s %s", reader.url, err)
 		return &ret, err
 	}
 
@@ -72,7 +72,7 @@ func alignLocToBinSize(location *dna.Location, binSize int) (*dna.Location, erro
 	loc, err := dna.NewLocation(location.Chr(), start, end)
 
 	if err != nil {
-		log.Debug().Msgf("error aligning location to bin size: %s", err)
+		env.Debug().Msgf("error aligning location to bin size: %s", err)
 		return nil, err
 	}
 

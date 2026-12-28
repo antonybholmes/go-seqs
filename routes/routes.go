@@ -7,7 +7,7 @@ import (
 	"github.com/antonybholmes/go-dna"
 	seq "github.com/antonybholmes/go-seqs"
 	"github.com/antonybholmes/go-seqs/db"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
 
@@ -136,7 +136,7 @@ func SearchSamplesRoute(c *gin.Context) {
 			assembly = "hg19"
 		}
 
-		log.Debug().Msgf("searching for %s in %s", c.Query("q"), assembly)
+		env.Debug().Msgf("searching for %s in %s", c.Query("q"), assembly)
 
 		query := c.Query("q")
 
@@ -156,12 +156,12 @@ func BinsRoute(c *gin.Context) {
 		params, err := ParseSeqParamsFromPost(c)
 
 		if err != nil {
-			log.Debug().Msgf("err %s", err)
+			env.Debug().Msgf("err %s", err)
 			c.Error(err)
 			return
 		}
 
-		log.Debug().Msgf("bin %v %v %v", params.Locations, params.BinSizes, params.Samples)
+		env.Debug().Msgf("bin %v %v %v", params.Locations, params.BinSizes, params.Samples)
 
 		ret := make([]*SeqResp, 0, len(params.Locations)) //make([]*seq.BinCounts, 0, len(params.Tracks))
 
@@ -172,20 +172,20 @@ func BinsRoute(c *gin.Context) {
 				err := db.CanViewSample(sample, isAdmin, user.Permissions)
 
 				if err != nil {
-					log.Debug().Msgf("no permission for sample %s: %s", sample, err)
+					env.Debug().Msgf("no permission for sample %s: %s", sample, err)
 					continue
 				}
 
 				reader, err := db.ReaderFromId(sample, params.BinSizes[li])
 
 				if err != nil {
-					log.Debug().Msgf("getting bins for %s %v", sample, err)
+					env.Debug().Msgf("getting bins for %s %v", sample, err)
 
 					c.Error(err)
 					return
 				}
 
-				log.Debug().Msgf("getting bins for %s %s", sample, location.String())
+				env.Debug().Msgf("getting bins for %s %s", sample, location.String())
 
 				// guarantees something is returned even with error
 				// so we can ignore the errors for now to make the api

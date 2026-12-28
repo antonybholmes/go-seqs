@@ -8,8 +8,9 @@ import (
 
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-sys/db"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	basemath "github.com/antonybholmes/go-sys/math"
+	"github.com/rs/zerolog/log"
 )
 
 const (
@@ -93,7 +94,7 @@ func (reader *DBSeqReader) BinCounts(location *dna.Location) (*SampleBinCounts, 
 	err = db.QueryRow(TotalBinReadsSql, reader.binSize).Scan(&ret.BinReads) ///endBin)
 
 	if err != nil {
-		log.Debug().Msgf("error scale factor %s %s", path, err)
+		env.Debug().Msgf("error scale factor %s %s", path, err)
 		return &ret, err
 	}
 
@@ -124,7 +125,7 @@ func (reader *DBSeqReader) BinCounts(location *dna.Location) (*SampleBinCounts, 
 		sql.Named("end", location.End()))     ///endBin)
 
 	if err != nil {
-		log.Debug().Msgf("error reading reads %s %s", path, err)
+		env.Debug().Msgf("error reading reads %s %s", path, err)
 		return &ret, err
 	}
 
