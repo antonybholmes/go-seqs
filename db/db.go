@@ -158,7 +158,7 @@ func CanViewSample(sampleId string,
 	permissions []string) error {
 	namedArgs := []any{sql.Named("id", sampleId)}
 
-	query, err := sqlite.MakePermissionsSql(CanViewSampleSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(CanViewSampleSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return err
 	}
@@ -219,7 +219,7 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*seqs.Data
 
 	namedArgs := []any{sql.Named("assembly", assembly)}
 
-	query, err := sqlite.MakePermissionsSql(DatasetsSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(DatasetsSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -343,7 +343,7 @@ func Search(query string,
 			sql.Named("q", fmt.Sprintf("%%%s%%", query)),
 		}
 
-		query, err := sqlite.MakePermissionsSql(SearchSamplesSql, isAdmin, permissions, &namedArgs)
+		query, err := sqlite.MakePermissionsSql(SearchSamplesSql, permissions, isAdmin, &namedArgs)
 		if err != nil {
 			return nil, err
 		}
@@ -363,7 +363,7 @@ func Search(query string,
 	} else {
 		namedArgs := []any{sql.Named("assembly", assembly)}
 
-		query, err := sqlite.MakePermissionsSql(AllSamplesSql, isAdmin, permissions, &namedArgs)
+		query, err := sqlite.MakePermissionsSql(AllSamplesSql, permissions, isAdmin, &namedArgs)
 		if err != nil {
 			return nil, err
 		}
