@@ -10,6 +10,7 @@ import (
 	"github.com/antonybholmes/go-seqs"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
+	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
 )
@@ -154,8 +155,10 @@ func NewSeqDB(dbpath string) *SeqDB {
 }
 
 func CanViewSample(sampleId string,
-	isAdmin bool,
-	permissions []string) error {
+	user *users.User) error {
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
+
 	namedArgs := []any{sql.Named("id", sampleId)}
 
 	query, err := sqlite.MakePermissionsSql(CanViewSampleSql, permissions, isAdmin, &namedArgs)
@@ -324,8 +327,9 @@ func Samples(datasetId string) ([]*seqs.Sample, error) {
 
 func Search(query string,
 	assembly string,
-	isAdmin bool,
-	permissions []string) ([]*seqs.Sample, error) {
+	user *users.User) ([]*seqs.Sample, error) {
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
 
 	var rows *sql.Rows
 	var err error

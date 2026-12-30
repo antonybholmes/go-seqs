@@ -8,8 +8,7 @@ import (
 	seq "github.com/antonybholmes/go-seqs"
 	"github.com/antonybholmes/go-seqs/db"
 	"github.com/antonybholmes/go-sys/env"
-	"github.com/antonybholmes/go-users"
-	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/session"
 
 	"github.com/antonybholmes/go-web"
 	"github.com/gin-gonic/gin"
@@ -121,89 +120,89 @@ func ParseSeqParamsFromPost(c *gin.Context) (*SeqParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
-		assembly := c.Param("assembly")
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if assembly == "" {
-			web.BadReqResp(c, ErrNoGenomeSupplied)
-			return
-		}
+	assembly := c.Param("assembly")
 
-		// normalize assembly names to be more flexible
-		assembly = strings.ToLower(assembly)
+	if assembly == "" {
+		web.BadReqResp(c, ErrNoGenomeSupplied)
+		return
+	}
 
-		if assembly == "grch37" {
-			assembly = "hg19"
-		}
+	// normalize assembly names to be more flexible
+	assembly = strings.ToLower(assembly)
 
-		env.Debug().Msgf("searching for %s in %s", c.Query("q"), assembly)
+	if assembly == "grch37" {
+		assembly = "hg19"
+	}
 
-		query := c.Query("q")
+	env.Debug().Msgf("searching for %s in %s", c.Query("q"), assembly)
 
-		tracks, err := db.Search(query, assembly, isAdmin, user.Permissions)
+	query := c.Query("q")
 
-		if err != nil {
-			c.Error(err)
-			return
-		}
+	tracks, err := db.Search(query, assembly, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		web.MakeDataResp(c, "", tracks)
-	})
+	web.MakeDataResp(c, "", tracks)
+
 }
 
 func BinsRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
-		params, err := ParseSeqParamsFromPost(c)
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if err != nil {
-			env.Debug().Msgf("err %s", err)
-			c.Error(err)
-			return
-		}
+	params, err := ParseSeqParamsFromPost(c)
 
-		env.Debug().Msgf("bin %v %v %v", params.Locations, params.BinSizes, params.Samples)
+	if err != nil {
+		env.Debug().Msgf("err %s", err)
+		c.Error(err)
+		return
+	}
 
-		ret := make([]*SeqResp, 0, len(params.Locations)) //make([]*seq.BinCounts, 0, len(params.Tracks))
+	env.Debug().Msgf("bin %v %v %v", params.Locations, params.BinSizes, params.Samples)
 
-		for li, location := range params.Locations {
-			resp := SeqResp{Location: location, Samples: make([]*seq.SampleBinCounts, 0, len(params.Samples))}
+	ret := make([]*SeqResp, 0, len(params.Locations)) //make([]*seq.BinCounts, 0, len(params.Tracks))
 
-			for _, sample := range params.Samples {
-				err := db.CanViewSample(sample, isAdmin, user.Permissions)
+	for li, location := range params.Locations {
+		resp := SeqResp{Location: location, Samples: make([]*seq.SampleBinCounts, 0, len(params.Samples))}
 
-				if err != nil {
-					env.Debug().Msgf("no permission for sample %s: %s", sample, err)
-					continue
-				}
-
-				reader, err := db.ReaderFromId(sample, params.BinSizes[li])
-
-				if err != nil {
-					env.Debug().Msgf("getting bins for %s %v", sample, err)
-
-					c.Error(err)
-					return
-				}
-
-				env.Debug().Msgf("getting bins for %s %s", sample, location.String())
-
-				// guarantees something is returned even with error
-				// so we can ignore the errors for now to make the api
-				// more robus
-				sampleBinCounts, _ := reader.BinCounts(location)
-
-				// if err != nil {
-				// 	return web.ErrorReq(err)
-				// }
-
-				resp.Samples = append(resp.Samples, sampleBinCounts)
+		for _, sample := range params.Samples {
+			err := db.CanViewSample(sample, validator.User)
+			if err != nil {
+				env.Debug().Msgf("no permission for sample %s: %s", sample, err)
+				continue
 			}
 
-			ret = append(ret, &resp)
+			reader, err := db.ReaderFromId(sample, params.BinSizes[li])
+			if err != nil {
+				env.Debug().Msgf("getting bins for %s %v", sample, err)
+
+				c.Error(err)
+				return
+			}
+
+			env.Debug().Msgf("getting bins for %s %s", sample, location.String())
+
+			// guarantees something is returned even with error
+			// so we can ignore the errors for now to make the api
+			// more robus
+			sampleBinCounts, _ := reader.BinCounts(location)
+
+			resp.Samples = append(resp.Samples, sampleBinCounts)
 		}
 
-		//log.Debug().Msgf("ret %v", len(ret))
+		ret = append(ret, &resp)
+	}
 
-		web.MakeDataResp(c, "", ret)
-	})
+	web.MakeDataResp(c, "", ret)
 }
