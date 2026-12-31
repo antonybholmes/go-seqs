@@ -120,7 +120,7 @@ func ParseSeqParamsFromPost(c *gin.Context) (*SeqParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	validator, err := session.NewValidator(c).LoadAuthUser().Ok()
 	if err != nil {
 		c.Error(err)
 		return
